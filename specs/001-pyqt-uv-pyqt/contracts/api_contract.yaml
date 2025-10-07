@@ -1,0 +1,1022 @@
+openapi: 3.0.3
+info:
+  title: Cloud Rendering API
+  description: API contract for cloud rendering desktop client
+  version: 1.0.0
+
+servers:
+  - url: https://api.cloudrender.example.com/v1
+    description: Production API
+
+security:
+  - BearerAuth: []
+
+paths:
+  /auth/login/phone:
+    post:
+      summary: Login with phone verification code
+      tags: [Authentication]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone:
+                  type: string
+                  pattern: '1[3-9]\d{9}'
+                  example: "13812345678"
+                code:
+                  type: string
+                  example: "123456"
+                auto_login_days:
+                  type: integer
+                  enum: [0, 30]
+                  default: 0
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/login/wechat:
+    post:
+      summary: Login with WeChat QR code
+      tags: [Authentication]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qr_code_id, phone, code]
+              properties:
+                qr_code_id:
+                  type: string
+                phone:
+                  type: string
+                code:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+
+  /auth/logout:
+    post:
+      summary: Logout current session
+      tags: [Authentication]
+      responses:
+        '200':
+          description: Logout successful
+
+  /auth/devices:
+    get:
+      summary: Get all logged-in devices
+      tags: [Authentication]
+      responses:
+        '200':
+          description: Device list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Device'
+
+    delete:
+      summary: Logout specific device
+      tags: [Authentication]
+      parameters:
+        - name: device_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Device logged out
+
+  /users/me:
+    get:
+      summary: Get current user profile
+      tags: [Users]
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+    patch:
+      summary: Update user profile
+      tags: [Users]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nickname:
+                  type: string
+                avatar_url:
+                  type: string
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /users/balance:
+    get:
+      summary: Get account balance
+      tags: [Users]
+      responses:
+        '200':
+          description: Balance information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  balance:
+                    type: string
+                  currency:
+                    type: string
+                    example: "CNY"
+
+  /users/transactions:
+    get:
+      summary: Get transaction history
+      tags: [Users]
+      parameters:
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [CHARGE, RENDER_COST, REFUND]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Transaction list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transactions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Transaction'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  per_page:
+                    type: integer
+
+  /sub-accounts:
+    get:
+      summary: Get all sub-accounts
+      tags: [SubAccounts]
+      responses:
+        '200':
+          description: Sub-account list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sub_accounts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SubAccount'
+
+    post:
+      summary: Create new sub-account
+      tags: [SubAccounts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, nickname]
+              properties:
+                phone:
+                  type: string
+                nickname:
+                  type: string
+                permissions:
+                  $ref: '#/components/schemas/SubAccountPermissions'
+      responses:
+        '201':
+          description: Sub-account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubAccount'
+
+  /sub-accounts/{sub_account_id}:
+    patch:
+      summary: Update sub-account
+      tags: [SubAccounts]
+      parameters:
+        - name: sub_account_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [ACTIVE, FROZEN]
+                permissions:
+                  $ref: '#/components/schemas/SubAccountPermissions'
+      responses:
+        '200':
+          description: Sub-account updated
+
+    delete:
+      summary: Delete sub-account
+      tags: [SubAccounts]
+      parameters:
+        - name: sub_account_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Sub-account deleted
+
+  /jobs:
+    get:
+      summary: Get render jobs
+      tags: [RenderJobs]
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [QUEUED, UPLOADING, RENDERING, PAUSED, COMPLETED, FAILED, CANCELLED]
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [submitted_at, completed_at, cost, progress]
+            default: submitted_at
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Job list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RenderJob'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  per_page:
+                    type: integer
+
+    post:
+      summary: Submit new render job
+      tags: [RenderJobs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scene_name, software, renderer, config]
+              properties:
+                scene_name:
+                  type: string
+                software:
+                  type: string
+                renderer:
+                  type: string
+                config:
+                  $ref: '#/components/schemas/RenderConfig'
+                budget_limit:
+                  type: string
+                  description: Decimal as string
+                assets:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/AssetUploadInfo'
+      responses:
+        '201':
+          description: Job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenderJob'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /jobs/{job_id}:
+    get:
+      summary: Get job details
+      tags: [RenderJobs]
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenderJobDetail'
+
+    patch:
+      summary: Update job (pause/resume/cancel)
+      tags: [RenderJobs]
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [PAUSED, RENDERING, CANCELLED]
+      responses:
+        '200':
+          description: Job updated
+
+    delete:
+      summary: Delete job
+      tags: [RenderJobs]
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: delete_cloud_data
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '204':
+          description: Job deleted
+
+  /jobs/{job_id}/logs:
+    get:
+      summary: Get job logs
+      tags: [RenderJobs]
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: level
+          in: query
+          schema:
+            type: string
+            enum: [DEBUG, INFO, WARNING, ERROR]
+        - name: since
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Log entries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  logs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RenderLog'
+
+  /software-configs:
+    get:
+      summary: Get software configurations
+      tags: [Configuration]
+      responses:
+        '200':
+          description: Configuration list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  configs:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SoftwareConfig'
+
+    post:
+      summary: Create software configuration
+      tags: [Configuration]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [config_name, software, software_version, plugins]
+              properties:
+                config_name:
+                  type: string
+                software:
+                  type: string
+                software_version:
+                  type: string
+                plugins:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PluginInfo'
+      responses:
+        '201':
+          description: Configuration created
+
+  /downloads:
+    get:
+      summary: Get available downloads
+      tags: [Downloads]
+      parameters:
+        - name: project
+          in: query
+          schema:
+            type: string
+        - name: file_type
+          in: query
+          schema:
+            type: string
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Download list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  downloads:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Download'
+
+  /downloads/{download_id}/url:
+    get:
+      summary: Get download URL
+      tags: [Downloads]
+      parameters:
+        - name: download_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Signed download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                  expires_at:
+                    type: string
+                    format: date-time
+
+  /notifications:
+    get:
+      summary: Get notifications
+      tags: [Notifications]
+      parameters:
+        - name: is_read
+          in: query
+          schema:
+            type: boolean
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [JOB_PROGRESS, JOB_COMPLETE, JOB_FAILED, SECURITY_ALERT, ACCOUNT_UPDATE]
+      responses:
+        '200':
+          description: Notification list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+
+    patch:
+      summary: Mark notifications as read
+      tags: [Notifications]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notification_ids:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Notifications updated
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+
+  schemas:
+    AuthResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        expires_in:
+          type: integer
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      properties:
+        user_id:
+          type: string
+        phone:
+          type: string
+        wechat_id:
+          type: string
+        nickname:
+          type: string
+        avatar_url:
+          type: string
+        balance:
+          type: string
+        verification_status:
+          type: string
+          enum: [NONE, INDIVIDUAL, ENTERPRISE]
+        created_at:
+          type: string
+          format: date-time
+        last_login_at:
+          type: string
+          format: date-time
+
+    Device:
+      type: object
+      properties:
+        device_id:
+          type: string
+        device_name:
+          type: string
+        ip_address:
+          type: string
+        login_at:
+          type: string
+          format: date-time
+        last_active_at:
+          type: string
+          format: date-time
+        is_current:
+          type: boolean
+
+    SubAccount:
+      type: object
+      properties:
+        sub_account_id:
+          type: string
+        parent_user_id:
+          type: string
+        nickname:
+          type: string
+        phone:
+          type: string
+        avatar_url:
+          type: string
+        permissions:
+          $ref: '#/components/schemas/SubAccountPermissions'
+        status:
+          type: string
+          enum: [ACTIVE, FROZEN]
+        total_cost:
+          type: string
+        total_tasks:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    SubAccountPermissions:
+      type: object
+      properties:
+        cost_quota:
+          type: string
+          nullable: true
+        task_quota:
+          type: integer
+          nullable: true
+        can_create_sub_accounts:
+          type: boolean
+
+    RenderJob:
+      type: object
+      properties:
+        job_id:
+          type: string
+        user_id:
+          type: string
+        scene_name:
+          type: string
+        software:
+          type: string
+        renderer:
+          type: string
+        status:
+          type: string
+          enum: [QUEUED, UPLOADING, RENDERING, PAUSED, COMPLETED, FAILED, CANCELLED]
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        frames_completed:
+          type: integer
+        frames_total:
+          type: integer
+        time_elapsed:
+          type: integer
+          description: Seconds
+        time_remaining_estimate:
+          type: integer
+          nullable: true
+        cost:
+          type: string
+        cost_estimate:
+          type: string
+          nullable: true
+        budget_limit:
+          type: string
+          nullable: true
+        submitted_at:
+          type: string
+          format: date-time
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    RenderJobDetail:
+      allOf:
+        - $ref: '#/components/schemas/RenderJob'
+        - type: object
+          properties:
+            config:
+              $ref: '#/components/schemas/RenderConfig'
+            assets:
+              type: array
+              items:
+                $ref: '#/components/schemas/Asset'
+            error_message:
+              type: string
+              nullable: true
+
+    RenderConfig:
+      type: object
+      properties:
+        resolution:
+          type: array
+          items:
+            type: integer
+          minItems: 2
+          maxItems: 2
+        frame_range:
+          type: array
+          items:
+            type: integer
+          minItems: 3
+          maxItems: 3
+          nullable: true
+        frame_timeout:
+          type: integer
+          nullable: true
+        plugins:
+          type: array
+          items:
+            type: string
+        custom_params:
+          type: object
+
+    Asset:
+      type: object
+      properties:
+        asset_id:
+          type: string
+        job_id:
+          type: string
+        file_path:
+          type: string
+        file_name:
+          type: string
+        file_size:
+          type: integer
+        file_type:
+          type: string
+          enum: [SCENE, TEXTURE, MODEL, CACHE, OTHER]
+        upload_status:
+          type: string
+          enum: [PENDING, UPLOADING, UPLOADED, FAILED]
+        upload_progress:
+          type: integer
+        missing:
+          type: boolean
+        uploaded_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    AssetUploadInfo:
+      type: object
+      required: [file_path, file_name, file_size, file_type]
+      properties:
+        file_path:
+          type: string
+        file_name:
+          type: string
+        file_size:
+          type: integer
+        file_type:
+          type: string
+
+    RenderLog:
+      type: object
+      properties:
+        log_id:
+          type: integer
+        job_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        level:
+          type: string
+          enum: [DEBUG, INFO, WARNING, ERROR]
+        message:
+          type: string
+        frame_number:
+          type: integer
+          nullable: true
+
+    SoftwareConfig:
+      type: object
+      properties:
+        config_id:
+          type: string
+        user_id:
+          type: string
+        config_name:
+          type: string
+        software:
+          type: string
+        software_version:
+          type: string
+        plugins:
+          type: array
+          items:
+            $ref: '#/components/schemas/PluginInfo'
+        created_at:
+          type: string
+          format: date-time
+
+    PluginInfo:
+      type: object
+      properties:
+        plugin_name:
+          type: string
+        plugin_version:
+          type: string
+
+    Download:
+      type: object
+      properties:
+        download_id:
+          type: string
+        job_id:
+          type: string
+        project_name:
+          type: string
+        resource_size:
+          type: integer
+        resource_count:
+          type: integer
+        level:
+          type: string
+          nullable: true
+        file_type:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        download_status:
+          type: string
+          enum: [AVAILABLE, DOWNLOADING, DOWNLOADED, FAILED]
+        download_progress:
+          type: integer
+        local_path:
+          type: string
+          nullable: true
+        downloaded_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    Notification:
+      type: object
+      properties:
+        notification_id:
+          type: string
+        user_id:
+          type: string
+        notification_type:
+          type: string
+          enum: [JOB_PROGRESS, JOB_COMPLETE, JOB_FAILED, SECURITY_ALERT, ACCOUNT_UPDATE]
+        title:
+          type: string
+        message:
+          type: string
+        related_job_id:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_read:
+          type: boolean
+
+    Transaction:
+      type: object
+      properties:
+        transaction_id:
+          type: string
+        user_id:
+          type: string
+        transaction_type:
+          type: string
+          enum: [CHARGE, RENDER_COST, REFUND]
+        amount:
+          type: string
+        balance_before:
+          type: string
+        balance_after:
+          type: string
+        description:
+          type: string
+        related_job_id:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: array
+                items:
+                  type: string
+
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Invalid credentials"

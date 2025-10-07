@@ -1,0 +1,429 @@
+/* Component-Specific Styles */
+
+/* ===== Sidebar Component ===== */
+.sidebar {
+    background-color: #0f0f0f;
+    border-right: 1px solid #2a2a2a;
+}
+
+.sidebar-item {
+    padding: 12px 20px;
+    color: #888888;
+    border: none;
+    text-align: left;
+}
+
+.sidebar-item:hover {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+}
+
+.sidebar-item[active="true"] {
+    background-color: #1a1a1a;
+    color: #00d4aa;
+    border-left: 3px solid #00d4aa;
+}
+
+/* ===== Header Component ===== */
+.header {
+    background-color: #0f0f0f;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 10px 20px;
+}
+
+.header-avatar {
+    border-radius: 20px;
+    width: 40px;
+    height: 40px;
+}
+
+.header-username {
+    color: #e0e0e0;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.header-balance {
+    color: #00d4aa;
+    font-size: 14px;
+}
+
+/* ===== Status Badge Component ===== */
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-completed {
+    background-color: rgba(0, 212, 170, 0.2);
+    color: #00d4aa;
+}
+
+.status-rendering {
+    background-color: rgba(74, 158, 255, 0.2);
+    color: #4a9eff;
+}
+
+.status-failed {
+    background-color: rgba(255, 107, 107, 0.2);
+    color: #ff6b6b;
+}
+
+.status-paused {
+    background-color: rgba(255, 165, 0, 0.2);
+    color: #ffa500;
+}
+
+.status-queued {
+    background-color: rgba(136, 136, 136, 0.2);
+    color: #888888;
+}
+
+.status-uploading {
+    background-color: rgba(74, 158, 255, 0.2);
+    color: #4a9eff;
+}
+
+/* ===== Card Component ===== */
+.card {
+    background-color: #1f1f1f;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.card-header {
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #e0e0e0;
+}
+
+.card-footer {
+    border-top: 1px solid #2a2a2a;
+    padding-top: 12px;
+    margin-top: 12px;
+}
+
+/* ===== Search Bar Component ===== */
+.search-bar {
+    background-color: #2a2a2a;
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
+    padding: 8px 12px;
+}
+
+.search-bar:focus {
+    border: 1px solid #00d4aa;
+}
+
+.search-icon {
+    color: #888888;
+}
+
+.search-clear-button {
+    background: transparent;
+    border: none;
+    color: #888888;
+    padding: 0px 4px;
+}
+
+.search-clear-button:hover {
+    color: #e0e0e0;
+}
+
+/* ===== Pagination Component ===== */
+.pagination {
+    background-color: transparent;
+    padding: 10px;
+}
+
+.pagination-button {
+    background-color: #2a2a2a;
+    color: #e0e0e0;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    min-width: 32px;
+}
+
+.pagination-button:hover {
+    background-color: #3a3a3a;
+}
+
+.pagination-button[active="true"] {
+    background-color: #00d4aa;
+    color: #ffffff;
+}
+
+.pagination-button:disabled {
+    background-color: #1a1a1a;
+    color: #666666;
+}
+
+.pagination-info {
+    color: #888888;
+    padding: 0px 16px;
+}
+
+/* ===== Modal Dialog Component ===== */
+.modal-overlay {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.modal-content {
+    background-color: #1f1f1f;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+}
+
+.modal-header {
+    background-color: #1a1a1a;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 16px 20px;
+    border-radius: 8px 8px 0 0;
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: #e0e0e0;
+}
+
+.modal-close-button {
+    background: transparent;
+    border: none;
+    color: #888888;
+    font-size: 20px;
+    padding: 4px 8px;
+}
+
+.modal-close-button:hover {
+    color: #e0e0e0;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    background-color: #1a1a1a;
+    border-top: 1px solid #2a2a2a;
+    padding: 16px 20px;
+    border-radius: 0 0 8px 8px;
+}
+
+/* ===== Empty State Component ===== */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-state-icon {
+    font-size: 64px;
+    color: #3a3a3a;
+}
+
+.empty-state-text {
+    font-size: 16px;
+    color: #666666;
+    margin-top: 16px;
+}
+
+/* ===== Loading Spinner Component ===== */
+.loading-spinner {
+    color: #00d4aa;
+}
+
+/* ===== Notification Badge ===== */
+.notification-badge {
+    background-color: #ff6b6b;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* ===== Config Card (Software Config Screen) ===== */
+.config-card {
+    background-color: #1f1f1f;
+    border: 1px solid #2a2a2a;
+    border-radius: 6px;
+    padding: 16px;
+    min-width: 200px;
+}
+
+.config-card:hover {
+    border: 1px solid #3a3a3a;
+}
+
+.config-card-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: #e0e0e0;
+    margin-bottom: 8px;
+}
+
+.config-card-software {
+    color: #888888;
+    font-size: 13px;
+}
+
+.config-card-plugin {
+    color: #666666;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+/* ===== Warning/Alert Banners ===== */
+.warning-banner {
+    background-color: rgba(255, 165, 0, 0.1);
+    border: 1px solid rgba(255, 165, 0, 0.3);
+    border-radius: 4px;
+    padding: 12px 16px;
+    color: #ffa500;
+}
+
+.error-banner {
+    background-color: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.3);
+    border-radius: 4px;
+    padding: 12px 16px;
+    color: #ff6b6b;
+}
+
+.info-banner {
+    background-color: rgba(74, 158, 255, 0.1);
+    border: 1px solid rgba(74, 158, 255, 0.3);
+    border-radius: 4px;
+    padding: 12px 16px;
+    color: #4a9eff;
+}
+
+.success-banner {
+    background-color: rgba(0, 212, 170, 0.1);
+    border: 1px solid rgba(0, 212, 170, 0.3);
+    border-radius: 4px;
+    padding: 12px 16px;
+    color: #00d4aa;
+}
+
+/* ===== Icon Sidebar ===== */
+#iconSidebar {
+    background-color: #0a0a0a;
+    border-right: 1px solid #1a1a1a;
+}
+
+/* ===== Top Bar ===== */
+#topBar {
+    background-color: #0a0a0a;
+    border-bottom: 1px solid #1a1a1a;
+}
+
+#gpuSelector {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    padding: 8px 12px;
+}
+
+#gpuSelector:hover {
+    border-color: #00d4aa;
+}
+
+#gpuSelector::drop-down {
+    border: none;
+    width: 20px;
+}
+
+#userProfile {
+    background-color: transparent;
+    border: 1px solid #2a2a2a;
+    border-radius: 20px;
+}
+
+#userProfile:hover {
+    border-color: #00d4aa;
+}
+
+#userAvatar {
+    background-color: #00d4aa;
+    color: #ffffff;
+    border-radius: 16px;
+    font-weight: bold;
+}
+
+#userName {
+    color: #e0e0e0;
+    font-size: 14px;
+}
+
+#firstChargeButton {
+    background-color: transparent;
+    color: #00d4aa;
+    border: 1px solid #00d4aa;
+    border-radius: 4px;
+    padding: 6px 16px;
+}
+
+#firstChargeButton:hover {
+    background-color: rgba(0, 212, 170, 0.1);
+}
+
+#serviceButton {
+    background-color: transparent;
+    color: #e0e0e0;
+    border: 1px solid #2a2a2a;
+    border-radius: 4px;
+    padding: 6px 16px;
+}
+
+#serviceButton:hover {
+    border-color: #00d4aa;
+    color: #00d4aa;
+}
+
+#notificationButton, #settingsButton {
+    background-color: transparent;
+    color: #808080;
+    border: none;
+    border-radius: 4px;
+}
+
+#notificationButton:hover, #settingsButton:hover {
+    background-color: #1a1a1a;
+    color: #00d4aa;
+}
+
+#windowMinimize, #windowMaximize, #windowClose {
+    background-color: transparent;
+    color: #808080;
+    border: none;
+}
+
+#windowMinimize:hover, #windowMaximize:hover {
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+}
+
+#windowClose:hover {
+    background-color: #ff6b6b;
+    color: #ffffff;
+}
+
+/* ===== Warning Banner ===== */
+#warningBanner {
+    background-color: #4a3020;
+    border-bottom: 1px solid #6a4830;
+}
+
+#warningMessage {
+    color: #ffcc99;
+    font-size: 14px;
+}

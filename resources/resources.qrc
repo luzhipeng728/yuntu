@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/styles">
+        <file>styles/main.qss</file>
+        <file>styles/components.qss</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <!-- Icons will be added here as they are created -->
+    </qresource>
+    <qresource prefix="/images">
+        <!-- Images will be added here as they are created -->
+    </qresource>
+</RCC>
